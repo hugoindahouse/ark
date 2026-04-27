@@ -1,50 +1,74 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Ark Constitution
+
+## Vision
+Ark est une web app compagnon pour l'entraînement en escalade.
+Elle permet à un grimpeur de gérer son entraînement, tracker sa progression 
+et organiser ses séances — avec un assistant IA comme fil conducteur.
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Component-First
+Chaque feature est un composant autonome, indépendamment testable et documenté.
+Aucune feature ne crée de dépendance implicite avec une autre.
+Les composants partagés vivent dans /shared et ont une interface claire.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. AI-Augmented, Human-Controlled
+L'IA (Claude API) génère et adapte les plans d'entraînement, mais l'utilisateur
+garde le contrôle final sur toutes les décisions. Les suggestions IA sont 
+toujours explicables et modifiables.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Test-First (NON-NÉGOCIABLE)
+TDD obligatoire : tests écrits → approuvés → échouent → puis implémentation.
+Cycle Red-Green-Refactor strictement appliqué.
+Aucune feature ne peut être mergée sans couverture de tests.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Mobile-Friendly Web
+L'app est une web app React (Vite) responsive, optimisée pour une utilisation
+sur mobile en salle d'escalade. PWA envisagée en phase 2.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Simplicité et YAGNI
+Partir du cas le plus simple. Ne pas sur-ingéniérer.
+Chaque ajout de complexité doit être justifié par un besoin utilisateur réel.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Stack Technique
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+- **Frontend** : React + Vite + TypeScript + Tailwind CSS
+- **Backend / BDD** : Supabase (auth, base de données PostgreSQL, storage)
+- **IA** : Claude API (Anthropic) via edge functions Supabase
+- **Tests** : Vitest + React Testing Library
+- **Déploiement** : Vercel
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## Fonctionnalités Cibles (vision globale)
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+1. Questionnaire d'entrée → génération plan d'entraînement via IA
+2. Chat IA pour faire évoluer le plan
+3. Fiches exercices (débutant / intermédiaire / avancé) avec vidéos
+4. Constructeur de séances depuis les fiches
+5. Chronomètre avec gestion des cycles, lançable depuis les fiches
+6. Dashboard interactif + planning des séances
+7. Historique et progression
+8. Réservation de sessions avec coach en ligne
+9. Topo interactif (voies en extérieur)
+10. Intégration API Kilter Board
+11. Volet communauté et événements
+
+## Contraintes
+
+- Aucune donnée utilisateur partagée sans consentement explicite
+- L'app doit fonctionner en offline partiel (séances en cours, chronomètre)
+- Les appels IA doivent avoir un fallback si l'API est indisponible
+- Accessibilité : WCAG AA minimum
+
+## Workflow de Développement
+
+- Une spec par feature, validée avant tout développement
+- Chaque PR respecte la constitution et les tests passent
+- Les specs évoluent avec le code — jamais figées
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+La constitution prime sur toutes les autres pratiques.
+Tout amendement requiert une justification documentée et une mise à jour de version.
+Utiliser CLAUDE.md pour les directives de développement en cours.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-04-27 | **Last Amended**: 2026-04-27
