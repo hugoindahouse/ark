@@ -1,0 +1,36 @@
+import { describe, it, expect } from 'vitest'
+import { renderHook, act } from '@testing-library/react'
+import { useQuestionnaire } from '../hooks/useQuestionnaire'
+import type { QuestionnaireFormData } from '../types'
+
+const validData: Partial<QuestionnaireFormData> = {
+  frequencyGym: 2,
+  frequencyHome: 1,
+  routeOnsight: '6b',
+  routeProject: '7a',
+  blocSystem: 'v-scale',
+  blocOnsight: 'V4',
+  blocProject: 'V6',
+  experienceRange: '3-5 ans',
+  mainObjective: 'progresser en cotation',
+  trainingAxes: ['doigts'],
+  healthConsent: true,
+}
+
+describe('useQuestionnaire pre-fill (US3)', () => {
+  it('pre-fills all fields from initialData', () => {
+    const { result } = renderHook(() => useQuestionnaire(validData))
+    expect(result.current.data.routeOnsight).toBe('6b')
+    expect(result.current.data.frequencyGym).toBe(2)
+    expect(result.current.data.experienceRange).toBe('3-5 ans')
+    expect(result.current.data.trainingAxes).toEqual(['doigts'])
+  })
+
+  it('returns null from attempt() when required fields are missing', () => {
+    const { result } = renderHook(() => useQuestionnaire())
+    let res: QuestionnaireFormData | null = null
+    act(() => { res = result.current.attempt() })
+    expect(res).toBeNull()
+    expect(Object.keys(result.current.errors).length).toBeGreaterThan(0)
+  })
+})
