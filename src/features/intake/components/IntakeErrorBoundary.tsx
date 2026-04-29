@@ -25,7 +25,7 @@ export default class IntakeErrorBoundary extends Component<Props, State> {
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-4 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+              className="mt-4 rounded-full bg-ark-primary px-4 py-2 text-sm font-medium text-white hover:bg-ark-primary-hover"
             >
               Recharger
             </button>

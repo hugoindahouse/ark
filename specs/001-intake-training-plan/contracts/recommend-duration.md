@@ -1,7 +1,7 @@
 # Contract: recommend-duration
 
 **Edge function**: `supabase/functions/recommend-duration/index.ts`
-**Déclencheur**: Appelée uniquement lorsque l'utilisateur sélectionne "laisser l'IA décider" (FR-010b)
+**Déclencheur**: Appelée uniquement lorsque l'utilisateur sélectionne "laisser l'IA décider" à l'étape 4 (FR-013b)
 
 ## Requête
 
@@ -22,12 +22,9 @@ Content-Type: application/json
     "bloc_onsight": "V4",
     "bloc_project": "V6",
     "experience_range": "3-5 ans",
-    "discipline_ranking": ["bloc", "voie", "extérieur", "SAE"],
+    "discipline_ranking": ["voie", "bloc"],
     "main_objective": "progresser en cotation",
     "training_axes": ["doigts", "force"],
-    "plan_duration_preference": "ai-decides",
-    "injuries": ["poulie"],
-    "injuries_other": null,
     "equipment_home": ["hangboard"]
   }
 }
@@ -62,5 +59,5 @@ Content-Type: application/json
 ## Comportement côté client
 
 - Délai maximum d'attente côté client : 60 secondes
-- En cas d'erreur : afficher le message d'erreur FR-019 avec option "réessayer"
+- En cas d'erreur : afficher le message d'erreur (FR-021) avec option "réessayer"
 - L'utilisateur peut ensuite choisir une durée fixe en alternative (4, 8 ou 12 semaines)

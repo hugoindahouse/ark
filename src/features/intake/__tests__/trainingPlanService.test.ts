@@ -77,4 +77,27 @@ describe('generatePlan', () => {
     expect(result.durationWeeks).toBe(8)
     expect(result.weeks).toHaveLength(1)
   })
+
+  // T049 — payload ne contient aucun champ santé (archivage vérifié côté edge function)
+  it('does not send health fields in the payload', async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ plan_id: 'abc', duration_weeks: 8, weeks: [] }),
+    })
+    await generatePlan(validQuestionnaire, 8, TOKEN)
+    const body = JSON.parse((mockFetch.mock.calls[0][1] as RequestInit).body as string)
+    expect(body.questionnaire.health_consent).toBeUndefined()
+    expect(body.questionnaire.injuries).toBeUndefined()
+    expect(body.questionnaire.injuries_other).toBeUndefined()
+  })
+
+  it('sends ai_duration_rationale when provided', async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ plan_id: 'abc', duration_weeks: 8, weeks: [] }),
+    })
+    await generatePlan(validQuestionnaire, 8, TOKEN, 'Avec 3 séances par semaine...')
+    const body = JSON.parse((mockFetch.mock.calls[0][1] as RequestInit).body as string)
+    expect(body.ai_duration_rationale).toBe('Avec 3 séances par semaine...')
+  })
 })

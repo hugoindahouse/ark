@@ -8,6 +8,12 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
+const REQUIRED_FIELDS = [
+  'frequency_gym', 'frequency_home', 'route_onsight', 'route_project',
+  'bloc_system', 'bloc_onsight', 'bloc_project', 'experience_range',
+  'discipline_ranking', 'main_objective', 'training_axes',
+]
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders })
 
@@ -23,10 +29,7 @@ serve(async (req) => {
     return Response.json({ error: 'invalid_json' }, { status: 400, headers: corsHeaders })
   }
 
-  const required = ['frequency_gym', 'frequency_home', 'route_onsight', 'route_project',
-    'bloc_system', 'bloc_onsight', 'bloc_project', 'experience_range',
-    'discipline_ranking', 'main_objective', 'training_axes']
-  const missing = required.filter((k) => body.questionnaire?.[k] == null)
+  const missing = REQUIRED_FIELDS.filter((k) => body.questionnaire?.[k] == null)
   if (missing.length) {
     return Response.json({ error: 'missing_fields', fields: missing }, { status: 400, headers: corsHeaders })
   }
@@ -41,8 +44,7 @@ Voici le profil d'un grimpeur :
 - Disciplines préférées (ordre) : ${(q.discipline_ranking as string[]).join(', ')}
 - Objectif principal : ${q.main_objective}
 - Axes de travail : ${(q.training_axes as string[]).join(', ')}
-- Blessures : ${((q.injuries as string[]) || []).join(', ') || 'aucune'}
-- Équipements maison : ${(q.equipment_home as string[]).join(', ')}
+- Équipements maison : ${((q.equipment_home as string[]) ?? []).join(', ') || 'aucun'}
 
 Quelle durée de plan d'entraînement recommandes-tu parmi 4, 8 ou 12 semaines ?
 Réponds UNIQUEMENT en JSON valide avec ce format exact :
@@ -58,12 +60,17 @@ Réponds UNIQUEMENT en JSON valide avec ce format exact :
     const text = (message.content[0] as { type: string; text: string }).text.trim()
     const result = JSON.parse(text) as { recommended_duration_weeks: number; rationale: string }
 
+    if (![4, 8, 12].includes(result.recommended_duration_weeks)) {
+      result.recommended_duration_weeks = 8
+    }
+
     return Response.json(result, { headers: corsHeaders })
   } catch (err) {
     const error = err as Error
     if (error.name === 'AbortError' || error.message.includes('timeout')) {
       return Response.json({ error: 'ai_timeout' }, { status: 504, headers: corsHeaders })
     }
+    console.error(error)
     return Response.json({ error: 'internal_error' }, { status: 500, headers: corsHeaders })
   }
 })

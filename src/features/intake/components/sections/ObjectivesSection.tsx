@@ -42,7 +42,7 @@ export default function ObjectivesSection({ mainObjective, trainingAxes, planDur
           {OBJECTIVES.map((obj) => (
             <label key={obj} className="flex items-center gap-3 cursor-pointer rounded-xl border border-ark-border px-3 py-2.5 hover:border-ark-primary/50 transition-colors">
               <input type="radio" name="mainObjective" value={obj} checked={mainObjective === obj} onChange={() => onChange('mainObjective', obj)} className="sr-only" />
-              <span className={`w-4 h-4 rounded-full border-2 flex-shrink-0 transition-colors ${mainObjective === obj ? 'border-ark-primary bg-ark-primary' : 'border-ark-border'}`} />
+              <span className={`w-4 h-4 rounded-full border-2 flex-shrink-0 transition-colors ${mainObjective === obj ? 'border-ark-primary bg-ark-primary' : 'border-ark-muted'}`} />
               <span className={`text-sm capitalize ${mainObjective === obj ? 'font-medium text-ark-text' : 'text-ark-muted'}`}>{obj}</span>
             </label>
           ))}

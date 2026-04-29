@@ -54,4 +54,54 @@ describe('useQuestionnaire pre-fill (US3)', () => {
     act(() => { ok = result.current.attemptStep(2) })
     expect(ok).toBe(true)
   })
+
+  // T038 — step 3
+  it('attemptStep returns false for step 3 when experienceRange is empty', () => {
+    const { result } = renderHook(() => useQuestionnaire())
+    let ok = true
+    act(() => { ok = result.current.attemptStep(3) })
+    expect(ok).toBe(false)
+    expect(result.current.errors.experienceRange).toBeDefined()
+  })
+
+  it('attemptStep returns true for step 3 when experienceRange is set', () => {
+    const { result } = renderHook(() => useQuestionnaire({ experienceRange: '3-5 ans' }))
+    let ok = false
+    act(() => { ok = result.current.attemptStep(3) })
+    expect(ok).toBe(true)
+  })
+
+  // T039 — step 4
+  it('attemptStep returns false for step 4 when mainObjective is empty', () => {
+    const { result } = renderHook(() => useQuestionnaire({ trainingAxes: ['doigts'] }))
+    let ok = true
+    act(() => { ok = result.current.attemptStep(4) })
+    expect(ok).toBe(false)
+    expect(result.current.errors.mainObjective).toBeDefined()
+  })
+
+  it('attemptStep returns false for step 4 when trainingAxes is empty', () => {
+    const { result } = renderHook(() => useQuestionnaire({ mainObjective: 'progresser en cotation' }))
+    let ok = true
+    act(() => { ok = result.current.attemptStep(4) })
+    expect(ok).toBe(false)
+    expect(result.current.errors.trainingAxes).toBeDefined()
+  })
+
+  it('attemptStep returns true for step 4 when objective and axes are set', () => {
+    const { result } = renderHook(() => useQuestionnaire({
+      mainObjective: 'progresser en cotation',
+      trainingAxes: ['doigts'],
+    }))
+    let ok = false
+    act(() => { ok = result.current.attemptStep(4) })
+    expect(ok).toBe(true)
+  })
+
+  it('attemptStep returns true for step 5 regardless of data (no required fields)', () => {
+    const { result } = renderHook(() => useQuestionnaire())
+    let ok = false
+    act(() => { ok = result.current.attemptStep(5) })
+    expect(ok).toBe(true)
+  })
 })

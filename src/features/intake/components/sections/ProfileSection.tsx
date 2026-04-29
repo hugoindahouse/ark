@@ -56,8 +56,8 @@ export default function ProfileSection({ experienceRange, disciplineRanking, err
             <li key={d} className="flex items-center gap-3 rounded-xl border border-ark-border bg-ark-surface px-3 py-2.5">
               <span className="w-5 text-xs font-semibold text-ark-muted">{i + 1}</span>
               <span className="flex-1 text-sm font-medium text-ark-text capitalize">{d}</span>
-              <button type="button" onClick={() => moveDiscipline(i, -1)} disabled={i === 0} className="w-7 h-7 flex items-center justify-center rounded-lg text-ark-muted hover:text-ark-primary hover:bg-ark-border disabled:opacity-30 transition-colors">↑</button>
-              <button type="button" onClick={() => moveDiscipline(i, 1)} disabled={i === ranking.length - 1} className="w-7 h-7 flex items-center justify-center rounded-lg text-ark-muted hover:text-ark-primary hover:bg-ark-border disabled:opacity-30 transition-colors">↓</button>
+              <button type="button" aria-label={`Monter ${d}`} onClick={() => moveDiscipline(i, -1)} disabled={i === 0} className="w-7 h-7 flex items-center justify-center rounded-lg text-ark-muted hover:text-ark-primary hover:bg-ark-border disabled:opacity-30 transition-colors" aria-hidden={i === 0 ? undefined : undefined}>↑</button>
+              <button type="button" aria-label={`Descendre ${d}`} onClick={() => moveDiscipline(i, 1)} disabled={i === ranking.length - 1} className="w-7 h-7 flex items-center justify-center rounded-lg text-ark-muted hover:text-ark-primary hover:bg-ark-border disabled:opacity-30 transition-colors">↓</button>
             </li>
           ))}
         </ol>

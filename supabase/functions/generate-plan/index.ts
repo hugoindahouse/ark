@@ -9,6 +9,26 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
+const REQUIRED_FIELDS = [
+  'frequency_gym', 'frequency_home', 'route_onsight', 'route_project',
+  'bloc_system', 'bloc_onsight', 'bloc_project', 'experience_range',
+  'discipline_ranking', 'main_objective', 'training_axes', 'equipment_home',
+]
+
+type Session = {
+  session_number: number
+  context: 'gym' | 'home'
+  exercise_type: string
+  duration_minutes: number
+  objective: string
+}
+
+type Week = {
+  week_number: number
+  theme: string
+  sessions: Session[]
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders })
 
@@ -25,12 +45,13 @@ serve(async (req) => {
     return Response.json({ error: 'invalid_json' }, { status: 400, headers: corsHeaders })
   }
 
-  if (!body.questionnaire?.health_consent) {
-    return Response.json({ error: 'missing_consent' }, { status: 400, headers: corsHeaders })
-  }
-
   if (![4, 8, 12].includes(body.duration_weeks)) {
     return Response.json({ error: 'invalid_duration', allowed: [4, 8, 12] }, { status: 400, headers: corsHeaders })
+  }
+
+  const missing = REQUIRED_FIELDS.filter((k) => body.questionnaire?.[k] == null)
+  if (missing.length) {
+    return Response.json({ error: 'missing_fields', fields: missing }, { status: 400, headers: corsHeaders })
   }
 
   const supabase = createClient(
@@ -42,10 +63,10 @@ serve(async (req) => {
   if (!user) return Response.json({ error: 'unauthorized' }, { status: 401, headers: corsHeaders })
 
   const q = body.questionnaire
+
   const systemPrompt = `Tu es un coach expert en entraînement pour l'escalade.
 Tu génères des plans d'entraînement structurés, progressifs et adaptés au profil du grimpeur.
-Tu dois toujours respecter la disponibilité déclarée (séances salle + maison).
-Les blessures ou fragilités mentionnées doivent être prises en compte pour éviter les exercices contre-indiqués.
+Tu dois toujours respecter la disponibilité déclarée (nombre de séances salle + maison par semaine).
 Réponds UNIQUEMENT en JSON valide, sans texte avant ou après.`
 
   const userPrompt = `Génère un plan d'entraînement pour ce grimpeur :
@@ -57,8 +78,7 @@ Réponds UNIQUEMENT en JSON valide, sans texte avant ou après.`
 - Objectif : ${q.main_objective}
 - Axes prioritaires : ${(q.training_axes as string[]).join(', ')}
 - Durée : ${body.duration_weeks} semaines
-- Blessures/fragilités : ${((q.injuries as string[]) || []).join(', ') || 'aucune'}${q.injuries_other ? ` + ${q.injuries_other}` : ''}
-- Équipements maison : ${(q.equipment_home as string[]).join(', ')}
+- Équipements maison : ${((q.equipment_home as string[]) ?? []).join(', ') || 'aucun'}
 
 Format de réponse JSON attendu :
 {
@@ -88,9 +108,9 @@ Format de réponse JSON attendu :
     })
 
     const text = (message.content[0] as { type: string; text: string }).text.trim()
-    const aiPlan = JSON.parse(text) as { weeks: Array<{ week_number: number; theme: string; sessions: Array<{ session_number: number; context: string; exercise_type: string; duration_minutes: number; objective: string }> }> }
+    const aiPlan = JSON.parse(text) as { weeks: Week[] }
 
-    // Archive existing active plans
+    // Archive existing active plans for this user
     await supabase
       .from('training_plans')
       .update({ status: 'archived' })
@@ -114,10 +134,7 @@ Format de réponse JSON attendu :
         main_objective: q.main_objective,
         training_axes: q.training_axes,
         plan_duration_preference: q.plan_duration_preference ?? `${body.duration_weeks}w`,
-        injuries: q.injuries ?? [],
-        injuries_other: q.injuries_other ?? null,
         equipment_home: q.equipment_home,
-        health_consent: true,
       })
       .select('id')
       .single()

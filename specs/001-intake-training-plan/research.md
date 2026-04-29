@@ -1,6 +1,6 @@
 # Research: Questionnaire d'entrée — Génération de plan d'entraînement
 
-**Date**: 2026-04-27 | **Branch**: `001-intake-training-plan`
+**Date**: 2026-04-27 (mise à jour 2026-04-29) | **Branch**: `001-intake-training-plan`
 
 ## R-001 — Streaming vs réponse complète pour la génération IA
 
@@ -14,19 +14,22 @@
 
 ---
 
-## R-002 — Consentement RGPD pour données de santé (Article 9)
+## R-002 — Stratégie de validation dans le wizard multi-étapes
 
-**Decision**: Checkbox de consentement explicite intégrée au formulaire, juste avant le bouton de soumission. Texte clair mentionnant que les données de santé (blessures/fragilités) sont transmises à un service d'IA externe (Anthropic). La soumission est bloquée tant que la case n'est pas cochée.
+**Decision**: Validation par étape côté client, avec une fonction `attemptStep(step: number)` dans le hook `useQuestionnaire`. La validation globale (`attempt()`) reste appelée à la soumission finale.
 
-**Rationale**: Les données de blessures constituent des données de santé au sens de l'Article 9 du RGPD. Le consentement explicite est la base légale la plus appropriée pour un MVP. Un bandeau informatif seul serait insuffisant. Un écran de consentement séparé ajouterait de la friction sans bénéfice supplémentaire au stade MVP.
+**Rationale**: Bloquer la navigation vers l'étape suivante si les champs de l'étape courante sont invalides réduit la charge cognitive et permet un feedback immédiat. Séparer la validation par étape (`attemptStep`) de la validation globale (`attempt`) conserve la testabilité unitaire de chaque règle. Les étapes 1 (Disponibilité) et 5 (Équipements) n'ont aucun champ obligatoire — `attemptStep` y retourne toujours `true`.
+
+**Règles par étape**:
+- Étape 1 : Aucune règle bloquante
+- Étape 2 : `routeOnsight`, `routeProject`, `blocOnsight`, `blocProject` obligatoires
+- Étape 3 : `experienceRange` obligatoire
+- Étape 4 : `mainObjective` obligatoire, `trainingAxes` ≥ 1 obligatoire
+- Étape 5 : Aucune règle bloquante
 
 **Alternatives considérées**:
-- Écran de consentement dédié (pré-questionnaire) : plus visible mais plus de friction. Rejeté (YAGNI).
-- Anonymisation avant envoi à l'IA : rendrait les données de santé inutilisables pour la personnalisation. Rejeté (contradictoire avec l'objectif).
-- Consentement implicite (mentions légales) : non conforme au RGPD Article 9 pour données de santé. Rejeté.
-
-**Texte de consentement recommandé** :
-> "J'accepte que mes informations de santé (blessures et fragilités) soient transmises à un service d'intelligence artificielle externe (Anthropic) afin de personnaliser mon plan d'entraînement."
+- Validation uniquement à la soumission finale : mauvaise UX (l'utilisateur découvrirait les erreurs trop tard). Rejeté.
+- Validation inline (onChange) : trop agressif pour des sélecteurs déroulants. Rejeté.
 
 ---
 
@@ -68,7 +71,7 @@ V9, V10, V11, V12, V13, V14, V15, V16, V17
 9A
 ```
 
-**Rationale**: Les cotations sont stables (pas de mise à jour fréquente). Un fichier statique TypeScript est suffisant et évite une table de référence en base. La liste Fontainebleau et V-scale couvrent les grades pratiqués du débutant au niveau élite.
+**Rationale**: Les cotations sont stables (pas de mise à jour fréquente). Un fichier statique TypeScript est suffisant et évite une table de référence en base.
 
 ---
 
@@ -76,7 +79,7 @@ V9, V10, V11, V12, V13, V14, V15, V16, V17
 
 **Decision**: RLS activé sur toutes les tables liées à cette feature. Politique standard : `auth.uid() = user_id` pour les opérations SELECT, INSERT, UPDATE.
 
-**Rationale**: Pattern de sécurité standard Supabase pour des données utilisateur. Garantit qu'un utilisateur ne peut accéder qu'à ses propres questionnaires et plans, même en cas de bug applicatif.
+**Rationale**: Pattern de sécurité standard Supabase pour des données utilisateur. Garantit qu'un utilisateur ne peut accéder qu'à ses propres questionnaires et plans.
 
 **Politiques à créer** :
 - `questionnaire_responses`: SELECT, INSERT WHERE `user_id = auth.uid()`
@@ -84,4 +87,25 @@ V9, V10, V11, V12, V13, V14, V15, V16, V17
 - `training_weeks`: SELECT via `training_plan_id` (jointure avec plan appartenant à l'utilisateur)
 - `training_sessions`: SELECT via `week_id` (jointure avec semaine appartenant à l'utilisateur)
 
-**Note**: Les edge functions s'authentifient avec le JWT de l'utilisateur passé en header `Authorization: Bearer <token>`. Le service role key n'est pas utilisé côté client.
+**Note**: Les edge functions s'authentifient avec le JWT de l'utilisateur passé en header `Authorization: Bearer <token>`.
+
+---
+
+## R-006 — Disciplines : scope réduit à voie et bloc
+
+**Decision**: Le champ `discipline_ranking` est restreint à `['voie', 'bloc']`. SAE et extérieur sont retirés.
+
+**Rationale**: SAE et extérieur représentent des contextes d'entraînement très différents (compétition vs. escalade en falaise) qui nécessiteraient une personnalisation IA plus complexe. Pour le MVP, voie et bloc couvrent 95% des pratiques en salle. La simplification réduit également la taille du payload envoyé à l'IA.
+
+**Impact**: Le type TypeScript `Discipline` est `'voie' | 'bloc'`. La contrainte en base est `CHECK discipline_ranking <@ ARRAY['voie','bloc']`.
+
+---
+
+## R-007 — Équipements maison : liste enrichie
+
+**Decision**: La liste `equipment_home` passe de 5 à 7 options : `hangboard`, `élastiques`, `poids`, `anneaux`, `pan`, `système`, `aucun`.
+
+**Rationale**: Les élastiques (résistance) et poids (renforcement) sont des équipements communs chez les grimpeurs sérieux qui permettent à l'IA de proposer des séances maison plus variées. La sélection de `aucun` désélectionne tout le reste (comportement exclusif).
+
+**Alternatives considérées**:
+- Liste ouverte (champ texte libre) : difficile à exploiter par l'IA. Rejeté.

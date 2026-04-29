@@ -1,7 +1,7 @@
 # Contract: generate-plan
 
 **Edge function**: `supabase/functions/generate-plan/index.ts`
-**Déclencheur**: Appelée après soumission du questionnaire avec durée confirmée (FR-014, FR-015)
+**Déclencheur**: Appelée après l'étape 5 du wizard avec durée confirmée (FR-013b, FR-016)
 
 ## Requête
 
@@ -22,13 +22,10 @@ Content-Type: application/json
     "bloc_onsight": "V4",
     "bloc_project": "V6",
     "experience_range": "3-5 ans",
-    "discipline_ranking": ["bloc", "voie", "extérieur", "SAE"],
+    "discipline_ranking": ["voie", "bloc"],
     "main_objective": "progresser en cotation",
     "training_axes": ["doigts", "force"],
-    "injuries": ["poulie"],
-    "injuries_other": null,
-    "equipment_home": ["hangboard"],
-    "health_consent": true
+    "equipment_home": ["hangboard", "élastiques"]
   },
   "duration_weeks": 8,
   "ai_duration_rationale": "Avec 3 séances par semaine..."
@@ -38,7 +35,18 @@ Content-Type: application/json
 | Champ | Type | Requis | Description |
 |-------|------|--------|-------------|
 | `questionnaire` | `object` | Oui | Réponses complètes au questionnaire |
-| `questionnaire.health_consent` | `boolean` | Oui, doit être `true` | Consentement RGPD validé |
+| `questionnaire.frequency_gym` | `integer` | Oui | Séances salle/semaine (0–7) |
+| `questionnaire.frequency_home` | `integer` | Oui | Séances maison/semaine (0–7) |
+| `questionnaire.route_onsight` | `string` | Oui | Grade à vue voie (cotation FR) |
+| `questionnaire.route_project` | `string` | Oui | Grade en projet voie (cotation FR) |
+| `questionnaire.bloc_system` | `string` | Oui | `"v-scale"` ou `"fontainebleau"` |
+| `questionnaire.bloc_onsight` | `string` | Oui | Grade à vue bloc |
+| `questionnaire.bloc_project` | `string` | Oui | Grade en projet bloc |
+| `questionnaire.experience_range` | `string` | Oui | Ancienneté (l'une des 4 valeurs prédéfinies) |
+| `questionnaire.discipline_ranking` | `string[]` | Oui | `["voie"]`, `["bloc"]` ou `["voie","bloc"]` |
+| `questionnaire.main_objective` | `string` | Oui | Objectif principal (valeur de la liste prédéfinie) |
+| `questionnaire.training_axes` | `string[]` | Oui | ≥ 1 axe parmi les 6 disponibles |
+| `questionnaire.equipment_home` | `string[]` | Oui | Équipements maison (peut être vide ou `["aucun"]`) |
 | `duration_weeks` | `integer` | Oui | Durée confirmée : 4, 8 ou 12 |
 | `ai_duration_rationale` | `string \| null` | Non | Justification IA si durée proposée par IA |
 
@@ -98,12 +106,12 @@ Content-Type: application/json
 
 **Invariants** :
 - `weeks.length === duration_weeks`
-- `sum(sessions where context="gym") / week === frequency_gym` (±1 toléré)
-- `sum(sessions where context="home") / week === frequency_home` (±1 toléré)
+- `sum(sessions where context="gym") / week ≈ frequency_gym` (±1 toléré)
+- `sum(sessions where context="home") / week ≈ frequency_home` (±1 toléré)
 
 ## Comportement côté edge function
 
-1. Valider `health_consent === true` — rejeter avec 400 si absent ou false
+1. Valider les champs obligatoires — rejeter avec 400 si manquants
 2. Archiver les plans `active` existants de l'utilisateur (`UPDATE training_plans SET status='archived' WHERE user_id=... AND status='active'`)
 3. Appeler l'API Claude avec le prompt système escalade + les réponses du questionnaire
 4. Parser la réponse JSON de l'IA
@@ -114,7 +122,6 @@ Content-Type: application/json
 
 | Code | Body | Condition |
 |------|------|-----------|
-| 400 | `{ "error": "missing_consent" }` | `health_consent` absent ou false |
 | 400 | `{ "error": "invalid_duration", "allowed": [4, 8, 12] }` | Durée non valide |
 | 400 | `{ "error": "missing_fields", "fields": ["..."] }` | Champs questionnaire manquants |
 | 401 | `{ "error": "unauthorized" }` | JWT absent ou invalide |
@@ -124,5 +131,5 @@ Content-Type: application/json
 ## Comportement côté client
 
 - Délai maximum d'attente : 60 secondes (SC-006)
-- En cas de 504 ou 500 : afficher message d'erreur + bouton "Réessayer" (FR-019)
-- En cas de succès : naviguer vers l'affichage du plan (`plan_id` utilisé pour charger la vue)
+- En cas de 504 ou 500 : afficher message d'erreur + bouton "Réessayer" (FR-021)
+- En cas de succès : naviguer vers l'affichage du plan

@@ -144,6 +144,17 @@ Valeur     : min-w-[2.5rem] text-center font-semibold text-ark-text text-base
 
 ---
 
+### Radio / Checkbox custom
+
+```
+Non-sélectionné : w-4 h-4 rounded-full border-2 border-ark-muted bg-transparent
+Sélectionné     : w-4 h-4 rounded-full border-2 border-ark-primary bg-ark-primary
+```
+
+> ⚠️ Utiliser `border-ark-muted` (non `border-ark-border`) pour que l'indicateur vide soit visible sur fond `bg-ark-card` blanc.
+
+---
+
 ## 5. Règles d'usage globales
 
 1. **Mobile-first, max-width 430px** centré (`max-w-[430px] mx-auto`). La web app ne nécessite pas de layout desktop étendu.
@@ -153,3 +164,4 @@ Valeur     : min-w-[2.5rem] text-center font-semibold text-ark-text text-base
 5. **États d'erreur** : toujours via `border-ark-error` + texte `text-ark-error` + icône (pas uniquement par couleur).
 6. **Toujours** inclure `focus-visible:ring-2 focus-visible:ring-ark-primary` sur les éléments interactifs.
 7. **Identité escalade** : rugosité via contrastes forts, typographie compacte et bold, couleurs terreuses + vert forêt. Pas de pastels, pas de bleu générique.
+8. **`color-scheme: light` obligatoire sur `:root`** — déclaré dans `index.css` et via la balise `<meta name="color-scheme" content="light">`. Sans cela, certains navigateurs (Chrome "auto dark mode", Windows forced colors) inversent ou éclaircissent les couleurs explicites, rendant les boutons `bg-ark-primary text-white` invisibles ("blanc sur blanc").

@@ -2,6 +2,7 @@
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-04-27
+**Updated**: 2026-04-29
 **Feature**: [spec.md](../spec.md)
 
 ## Content Quality
@@ -31,4 +32,5 @@
 
 ## Notes
 
-All items pass. Spec is ready for `/speckit-clarify` or `/speckit-plan`.
+- Spec mise à jour le 2026-04-29 : wizard 5 étapes, suppression Santé, disciplines voie/bloc, nouveaux équipements.
+- Tous les items passent. Prête pour `/speckit-plan`.

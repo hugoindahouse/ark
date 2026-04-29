@@ -1,11 +1,11 @@
 # Implementation Plan: Questionnaire d'entrée — Génération de plan d'entraînement
 
-**Branch**: `001-intake-training-plan` | **Date**: 2026-04-27 | **Spec**: [spec.md](./spec.md)
+**Branch**: `001-intake-training-plan` | **Date**: 2026-04-29 | **Spec**: [spec.md](./spec.md)
 **Input**: Feature specification from `specs/001-intake-training-plan/spec.md`
 
 ## Summary
 
-L'utilisateur remplit un questionnaire en 11 champs (disponibilité, niveau, profil, objectifs, santé, équipements) puis reçoit un plan d'entraînement personnalisé généré par l'IA Claude via une Supabase edge function. La feature inclut une étape intermédiaire de confirmation de durée lorsque l'utilisateur choisit "laisser l'IA décider", un consentement explicite RGPD avant soumission des données de santé, et un affichage du plan semaine par semaine persisté en base.
+L'utilisateur remplit un wizard 5 étapes (disponibilité, niveau, profil, objectifs, équipements) avec validation par étape, puis reçoit un plan d'entraînement personnalisé généré par l'IA Claude via une Supabase edge function. La feature inclut une étape intermédiaire de confirmation de durée lorsque l'utilisateur choisit "laisser l'IA décider", et un affichage du plan semaine par semaine persisté en base. La section santé et le consentement RGPD associé sont hors-scope.
 
 ## Technical Context
 
@@ -16,7 +16,7 @@ L'utilisateur remplit un questionnaire en 11 champs (disponibilité, niveau, pro
 **Target Platform**: Web app responsive (mobile-first, ≥ 320px), déployée sur Vercel
 **Project Type**: Web application (SPA React + Supabase edge functions serverless)
 **Performance Goals**: Affichage du plan < 30s (nominal), timeout erreur à 60s (SC-002, SC-006)
-**Constraints**: Mobile-first ≥ 320px, WCAG AA, RGPD (données de santé — consentement explicite), pas de mode offline pour cette feature
+**Constraints**: Mobile-first ≥ 320px, WCAG AA, pas de mode offline pour cette feature
 **Scale/Scope**: MVP — utilisateurs individuels, un plan actif par utilisateur
 
 ## Constitution Check
@@ -26,10 +26,10 @@ L'utilisateur remplit un questionnaire en 11 champs (disponibilité, niveau, pro
 | Principe | Statut | Justification |
 |----------|--------|---------------|
 | I. Component-First | ✅ PASS | La feature est un composant autonome (`intake/`) testable et déployable indépendamment. Aucune dépendance implicite avec les autres features. |
-| II. AI-Augmented, Human-Controlled | ✅ PASS | L'IA génère le plan mais l'utilisateur confirme ou modifie la durée (étape FR-010b). Le plan est explicable (thème + objectif par séance). |
-| III. Test-First (NON-NÉGOCIABLE) | ✅ PASS | Les tasks imposent l'ordre Red-Green-Refactor. Aucune implémentation sans test préalable. |
-| IV. Mobile-Friendly Web | ✅ PASS | Breakpoints Tailwind, contrainte ≥ 320px sur tous les composants. |
-| V. Simplicité & YAGNI | ✅ PASS | Pas d'historique multi-plans, pas d'édition manuelle, pas de mode offline — hors-scope explicitement justifié dans la spec. |
+| II. AI-Augmented, Human-Controlled | ✅ PASS | L'IA génère le plan mais l'utilisateur confirme ou modifie la durée (FR-013b). Le plan est explicable (thème + objectif par séance). |
+| III. Test-First (NON-NÉGOCIABLE) | ✅ PASS | Cycle Red-Green-Refactor appliqué. 30 tests couvrent wizard, validation par étape, hooks, service et vues. |
+| IV. Mobile-Friendly Web | ✅ PASS | Breakpoints Tailwind, max-width 430px, contrainte ≥ 320px sur tous les composants. |
+| V. Simplicité & YAGNI | ✅ PASS | Pas de santé/RGPD, disciplines limitées à voie/bloc, pas d'historique multi-plans, pas de mode offline — hors-scope explicitement justifié dans la spec. |
 
 **Violations**: Aucune.
 
@@ -46,6 +46,8 @@ specs/001-intake-training-plan/
 ├── contracts/           # Phase 1
 │   ├── recommend-duration.md
 │   └── generate-plan.md
+├── checklists/
+│   └── requirements.md  # Checklist qualité spec
 └── tasks.md             # Phase 2 (/speckit-tasks)
 ```
 
@@ -56,23 +58,21 @@ src/
 └── features/
     └── intake/
         ├── components/
-        │   ├── IntakeQuestionnaire.tsx       # Formulaire principal (multi-section)
+        │   ├── IntakeQuestionnaire.tsx       # Wizard 5 étapes (orchestrateur)
         │   ├── sections/
-        │   │   ├── AvailabilitySection.tsx
-        │   │   ├── LevelSection.tsx
-        │   │   ├── ProfileSection.tsx
-        │   │   ├── ObjectivesSection.tsx
-        │   │   ├── HealthSection.tsx
-        │   │   └── EquipmentSection.tsx
-        │   ├── DurationConfirmModal.tsx      # Étape intermédiaire FR-010b
-        │   ├── HealthConsentBanner.tsx       # Consentement RGPD FR-011b
+        │   │   ├── AvailabilitySection.tsx   # Étape 1
+        │   │   ├── LevelSection.tsx          # Étape 2
+        │   │   ├── ProfileSection.tsx        # Étape 3 (voie + bloc uniquement)
+        │   │   ├── ObjectivesSection.tsx     # Étape 4
+        │   │   └── EquipmentSection.tsx      # Étape 5
+        │   ├── DurationConfirmModal.tsx      # Étape intermédiaire FR-013b
         │   ├── PlanView/
         │   │   ├── PlanView.tsx              # Vue d'ensemble du plan
         │   │   ├── WeekCard.tsx              # Carte semaine avec thème
         │   │   └── SessionCard.tsx           # Détail d'une séance
-        │   └── GenerationLoader.tsx          # Indicateur de progression FR-013
+        │   └── GenerationLoader.tsx          # Indicateur de progression FR-015
         ├── hooks/
-        │   ├── useQuestionnaire.ts           # State + validation du formulaire
+        │   ├── useQuestionnaire.ts           # State + validation par étape (attemptStep)
         │   └── useTrainingPlan.ts            # Génération + persistance du plan
         ├── services/
         │   └── trainingPlanService.ts        # Appels edge functions + Supabase
@@ -90,13 +90,16 @@ supabase/
 
 src/features/intake/
 └── __tests__/
-    ├── IntakeQuestionnaire.test.tsx
+    ├── IntakeQuestionnaire.test.tsx          # Wizard navigation + validation par étape
     ├── DurationConfirmModal.test.tsx
+    ├── GenerationLoader.test.tsx
     ├── PlanView.test.tsx
-    └── trainingPlanService.test.ts
+    ├── trainingPlanService.test.ts
+    ├── useQuestionnaire.test.ts              # Inclut tests attemptStep()
+    └── useTrainingPlan.test.ts
 ```
 
-**Structure Decision**: Feature module isolé sous `src/features/intake/` (Component-First). Deux edge functions séparées (recommend-duration + generate-plan) pour respecter la séparation des responsabilités et permettre le test indépendant de l'étape de confirmation de durée.
+**Structure Decision**: Feature module isolé sous `src/features/intake/` (Component-First). Deux edge functions séparées pour respecter la séparation des responsabilités (recommend-duration + generate-plan).
 
 ## Complexity Tracking
 

@@ -1,6 +1,6 @@
 # Data Model: Questionnaire d'entrée — Génération de plan d'entraînement
 
-**Date**: 2026-04-27 | **Branch**: `001-intake-training-plan`
+**Date**: 2026-04-27 (mise à jour 2026-04-29) | **Branch**: `001-intake-training-plan`
 
 ## Schéma PostgreSQL (Supabase)
 
@@ -21,14 +21,11 @@ Stocke les réponses complètes d'un utilisateur au questionnaire. Une nouvelle 
 | `bloc_onsight` | `text` | NOT NULL | Grade à vue en bloc |
 | `bloc_project` | `text` | NOT NULL | Grade en projet en bloc |
 | `experience_range` | `text` | NOT NULL, CHECK IN ('< 1 an', '1-3 ans', '3-5 ans', '5+ ans') | Ancienneté |
-| `discipline_ranking` | `text[]` | NOT NULL | Disciplines classées par préférence (voie, bloc, SAE, extérieur) |
-| `main_objective` | `text` | NOT NULL | Objectif principal (valeur de la liste prédéfinie) |
+| `discipline_ranking` | `text[]` | NOT NULL, CHECK `discipline_ranking <@ ARRAY['voie','bloc']` | Disciplines classées par préférence |
+| `main_objective` | `text` | NOT NULL | Objectif principal |
 | `training_axes` | `text[]` | NOT NULL, CHECK array_length ≥ 1 | Axes de travail sélectionnés |
 | `plan_duration_preference` | `text` | NOT NULL, CHECK IN ('4w', '8w', '12w', 'ai-decides') | Durée souhaitée |
-| `injuries` | `text[]` | NOT NULL, default `'{}'` | Fragilités (poulie, coude, épaule, genou) |
-| `injuries_other` | `text` | NULL | Fragilités libres (champ libre) |
-| `equipment_home` | `text[]` | NOT NULL | Équipements maison disponibles |
-| `health_consent` | `boolean` | NOT NULL, CHECK = true | Consentement RGPD données de santé |
+| `equipment_home` | `text[]` | NOT NULL, CHECK `equipment_home <@ ARRAY['hangboard','élastiques','poids','anneaux','pan','système','aucun']` | Équipements maison disponibles |
 
 **RLS**: `user_id = auth.uid()` sur SELECT, INSERT.
 
@@ -75,7 +72,7 @@ Un utilisateur n'a qu'un seul plan `active` à la fois. La transition `active` �
 | `week_id` | `uuid` | FK → `training_weeks.id`, NOT NULL, ON DELETE CASCADE | Semaine parent |
 | `session_number` | `integer` | NOT NULL, CHECK > 0 | Numéro de séance dans la semaine |
 | `context` | `text` | NOT NULL, CHECK IN ('gym', 'home') | Salle ou maison |
-| `exercise_type` | `text` | NOT NULL | Type d'exercice (ex : bloc technique, endurance de force) |
+| `exercise_type` | `text` | NOT NULL | Type d'exercice |
 | `duration_minutes` | `integer` | NOT NULL, CHECK > 0 | Durée indicative en minutes |
 | `objective` | `text` | NOT NULL | Objectif principal de la séance |
 
@@ -86,69 +83,73 @@ Un utilisateur n'a qu'un seul plan `active` à la fois. La transition `active` �
 ## Types TypeScript (`src/features/intake/types/index.ts`)
 
 ```typescript
-export type BlocSystem = 'v-scale' | 'fontainebleau';
-export type ExperienceRange = '< 1 an' | '1-3 ans' | '3-5 ans' | '5+ ans';
-export type PlanDurationPreference = '4w' | '8w' | '12w' | 'ai-decides';
-export type SessionContext = 'gym' | 'home';
-export type PlanStatus = 'active' | 'archived';
+export type BlocSystem = 'v-scale' | 'fontainebleau'
+export type ExperienceRange = '< 1 an' | '1-3 ans' | '3-5 ans' | '5+ ans'
+export type PlanDurationPreference = '4w' | '8w' | '12w' | 'ai-decides'
+export type SessionContext = 'gym' | 'home'
+export type PlanStatus = 'active' | 'archived'
 
-export type TrainingAxis = 'résistance' | 'continuité' | 'doigts' | 'force' | 'gainage' | 'mental';
-export type Discipline = 'voie' | 'bloc' | 'SAE' | 'extérieur';
+export type TrainingAxis = 'résistance' | 'continuité' | 'doigts' | 'force' | 'gainage' | 'mental'
+export type Discipline = 'voie' | 'bloc'
 export type MainObjective =
   | 'progresser en cotation'
   | 'préparer une sortie extérieure'
   | 'gagner en endurance'
   | 'reprendre après blessure'
-  | "découvrir l'entraînement structuré";
-export type KnownInjury = 'poulie' | 'coude' | 'épaule' | 'genou';
-export type HomeEquipment = 'pan' | 'système' | 'hangboard' | 'anneaux' | 'aucun';
+  | "découvrir l'entraînement structuré"
+export type HomeEquipment = 'hangboard' | 'élastiques' | 'poids' | 'anneaux' | 'pan' | 'système' | 'aucun'
 
 export interface QuestionnaireFormData {
-  frequencyGym: number;
-  frequencyHome: number;
-  routeOnsight: string;
-  routeProject: string;
-  blocSystem: BlocSystem;
-  blocOnsight: string;
-  blocProject: string;
-  experienceRange: ExperienceRange;
-  disciplineRanking: Discipline[];
-  mainObjective: MainObjective;
-  trainingAxes: TrainingAxis[];
-  planDurationPreference: PlanDurationPreference;
-  injuries: KnownInjury[];
-  injuriesOther: string;
-  equipmentHome: HomeEquipment[];
-  healthConsent: boolean;
+  frequencyGym: number
+  frequencyHome: number
+  routeOnsight: string
+  routeProject: string
+  blocSystem: BlocSystem
+  blocOnsight: string
+  blocProject: string
+  experienceRange: ExperienceRange
+  disciplineRanking: Discipline[]
+  mainObjective: MainObjective
+  trainingAxes: TrainingAxis[]
+  planDurationPreference: PlanDurationPreference
+  equipmentHome: HomeEquipment[]
 }
 
 export interface DurationRecommendation {
-  recommendedDurationWeeks: number;
-  rationale: string;
+  recommendedDurationWeeks: number
+  rationale: string
 }
 
 export interface TrainingSession {
-  sessionNumber: number;
-  context: SessionContext;
-  exerciseType: string;
-  durationMinutes: number;
-  objective: string;
+  sessionNumber: number
+  context: SessionContext
+  exerciseType: string
+  durationMinutes: number
+  objective: string
 }
 
 export interface TrainingWeek {
-  weekNumber: number;
-  theme: string;
-  sessions: TrainingSession[];
+  weekNumber: number
+  theme: string
+  sessions: TrainingSession[]
 }
 
 export interface TrainingPlan {
-  id: string;
-  status: PlanStatus;
-  durationWeeks: number;
-  aiDurationRationale?: string;
-  createdAt: string;
-  weeks: TrainingWeek[];
+  id: string
+  status: PlanStatus
+  durationWeeks: number
+  aiDurationRationale?: string
+  createdAt: string
+  weeks: TrainingWeek[]
 }
+
+export interface GeneratePlanResult {
+  planId: string
+  durationWeeks: number
+  weeks: TrainingWeek[]
+}
+
+export type GenerationState = 'idle' | 'recommending' | 'generating' | 'error' | 'success'
 ```
 
 ---
@@ -172,13 +173,13 @@ auth.users
 ## Transitions d'état du TrainingPlan
 
 ```
-[Formulaire soumis]
+[Wizard étape 5 → bouton "Générer"]
       │
       ▼
 [recommend-duration] (si plan_duration_preference = 'ai-decides')
       │
       ▼
-[Utilisateur confirme durée]
+[DurationConfirmModal — utilisateur confirme ou modifie]
       │
       ▼
 [generate-plan edge function]
@@ -191,5 +192,30 @@ INSERT training_plan (status = 'active')
       └── INSERT training_weeks + training_sessions
               │
               ▼
-        [Plan affiché à l'utilisateur]
+        [PlanView affiché à l'utilisateur]
+```
+
+## Flux de validation wizard (côté client)
+
+```
+Étape 1 (Disponibilité)
+  → attemptStep(1) : toujours true
+  → passe à l'étape 2
+
+Étape 2 (Niveau)
+  → attemptStep(2) : vérifie routeOnsight, routeProject, blocOnsight, blocProject
+  → si invalide : affiche erreurs, bloque la navigation
+
+Étape 3 (Profil)
+  → attemptStep(3) : vérifie experienceRange
+  → si invalide : affiche erreurs, bloque la navigation
+
+Étape 4 (Objectifs)
+  → attemptStep(4) : vérifie mainObjective, trainingAxes.length ≥ 1
+  → si invalide : affiche erreurs, bloque la navigation
+
+Étape 5 (Équipements)
+  → bouton "Générer" → attempt() : validation globale
+  → si invalide : affiche erreurs (cas rare, étapes 2-4 déjà validées)
+  → si valide : soumet
 ```

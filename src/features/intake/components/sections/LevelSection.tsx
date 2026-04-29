@@ -52,7 +52,6 @@ export default function LevelSection({ routeOnsight, routeProject, blocSystem, b
           <label className="block text-xs font-medium text-ark-muted" htmlFor="bloc-system">Système de cotation</label>
           <select
             id="bloc-system"
-            aria-label="système de cotation"
             value={blocSystem}
             onChange={(e) => { onChange('blocSystem', e.target.value); onChange('blocOnsight', ''); onChange('blocProject', '') }}
             className="w-full rounded-xl border border-ark-border px-4 py-3 text-sm text-ark-text bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-ark-primary"
