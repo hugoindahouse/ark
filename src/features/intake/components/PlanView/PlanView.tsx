@@ -7,37 +7,53 @@ interface Props {
 }
 
 export default function PlanView({ plan, onModify }: Props) {
-  return (
-    <div className="min-h-screen bg-gray-50 px-4 py-8">
-      <div className="mx-auto max-w-xl">
-        <div className="mb-6 flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">Mon plan d'entraînement</h1>
-            <p className="text-sm text-gray-500">{plan.durationWeeks} semaines</p>
-          </div>
-          {onModify && (
-            <button
-              type="button"
-              onClick={onModify}
-              className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100"
-            >
-              Modifier mes réponses
-            </button>
-          )}
-        </div>
+  const progress = Math.round((plan.weeks.length / plan.durationWeeks) * 100)
 
+  return (
+    <div className="min-h-screen bg-ark-surface">
+      {/* Header sombre */}
+      <div className="bg-ark-bg px-4 pt-10 pb-6">
+        <div className="mx-auto max-w-mobile">
+          <p className="text-xs font-semibold uppercase tracking-widest text-ark-muted mb-1">Plan actif</p>
+          <div className="flex items-start justify-between gap-4">
+            <h1 className="text-2xl font-extrabold uppercase tracking-wide text-ark-text-inverse">
+              Mon plan d'entraînement
+            </h1>
+            {onModify && (
+              <button
+                type="button"
+                onClick={onModify}
+                className="flex-shrink-0 rounded-full border border-ark-muted/40 px-3 py-1.5 text-xs font-medium text-ark-muted hover:border-ark-text-inverse hover:text-ark-text-inverse transition-colors"
+              >
+                Modifier mes réponses
+              </button>
+            )}
+          </div>
+
+          {/* Progress bar */}
+          <div className="mt-4 space-y-1">
+            <div className="h-1 rounded-full bg-white/10 w-full overflow-hidden">
+              <div
+                className="h-full rounded-full bg-ark-accent transition-all"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+            <p className="text-xs text-ark-muted">{progress}% complété</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-mobile px-4 py-6 space-y-3">
         {plan.aiDurationRationale && (
-          <div className="mb-4 rounded-lg bg-blue-50 border border-blue-200 p-3">
-            <p className="text-xs text-blue-700 font-medium mb-0.5">Durée choisie par l'IA</p>
-            <p className="text-sm text-blue-600">{plan.aiDurationRationale}</p>
+          <div className="rounded-2xl border border-ark-accent/30 bg-ark-accent/10 p-4">
+            <p className="text-xs font-semibold text-ark-primary mb-1">Durée choisie par l'IA</p>
+            <p className="text-sm text-ark-muted">{plan.aiDurationRationale}</p>
           </div>
         )}
 
-        <div className="space-y-4">
-          {plan.weeks.map((week) => (
-            <WeekCard key={week.weekNumber} week={week} />
-          ))}
-        </div>
+        {plan.weeks.map((week) => (
+          <WeekCard key={week.weekNumber} week={week} />
+        ))}
       </div>
     </div>
   )

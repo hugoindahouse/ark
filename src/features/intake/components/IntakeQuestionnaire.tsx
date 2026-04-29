@@ -17,6 +17,8 @@ interface Props {
   token?: string
 }
 
+const SECTIONS = ['Disponibilité', 'Niveau', 'Profil', 'Objectifs', 'Santé', 'Équipements']
+
 export default function IntakeQuestionnaire({ initialData, token = '' }: Props) {
   const { data, errors, set, setField, attempt } = useQuestionnaire(initialData)
   const { generate, confirmDuration, reset, generationState, result, recommendation, error } = useTrainingPlan(token)
@@ -33,18 +35,38 @@ export default function IntakeQuestionnaire({ initialData, token = '' }: Props) 
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 px-4 py-8">
-      <div className="mx-auto max-w-xl">
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">Mon profil escalade</h1>
+    <div className="min-h-screen bg-ark-surface">
+      {/* Header */}
+      <div className="bg-ark-bg px-4 pt-10 pb-6">
+        <div className="mx-auto max-w-mobile">
+          <p className="text-xs font-semibold uppercase tracking-widest text-ark-muted mb-1">ARK</p>
+          <h1 className="text-2xl font-extrabold uppercase tracking-wide text-ark-text-inverse">
+            Mon profil escalade
+          </h1>
 
+          {/* Stepper */}
+          <div className="flex gap-1 mt-4">
+            {SECTIONS.map((_, i) => (
+              <div
+                key={i}
+                className="h-1 flex-1 rounded-full"
+                style={{ backgroundColor: i === 0 ? '#4B8C2F' : '#3A3832' }}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-mobile px-4 py-6">
+        {/* Error state */}
         {generationState === 'error' && (
-          <div role="alert" className="mb-4 rounded-lg border border-red-300 bg-red-50 p-4">
-            <p className="text-sm font-medium text-red-700">Une erreur est survenue lors de la génération du plan.</p>
-            <p className="text-xs text-red-600 mt-1">{error}</p>
+          <div role="alert" className="mb-6 rounded-2xl border border-ark-error/30 bg-ark-error/10 p-4">
+            <p className="text-sm font-semibold text-ark-error">Erreur lors de la génération du plan.</p>
+            <p className="text-xs text-ark-error/80 mt-1">{error}</p>
             <button
               type="button"
               onClick={reset}
-              className="mt-2 rounded bg-red-600 px-3 py-1 text-xs text-white hover:bg-red-700"
+              className="mt-3 rounded-full bg-ark-error px-4 py-1.5 text-xs font-semibold text-white hover:bg-red-700 transition-colors"
             >
               Réessayer
             </button>
@@ -62,7 +84,7 @@ export default function IntakeQuestionnaire({ initialData, token = '' }: Props) 
         )}
 
         {generationState !== 'generating' && (
-          <form onSubmit={handleSubmit} noValidate className="space-y-8">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <AvailabilitySection
               frequencyGym={data.frequencyGym}
               frequencyHome={data.frequencyHome}
@@ -115,7 +137,7 @@ export default function IntakeQuestionnaire({ initialData, token = '' }: Props) 
             <button
               type="submit"
               disabled={generationState === 'generating'}
-              className="w-full rounded-xl bg-blue-600 px-6 py-3 text-base font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+              className="w-full rounded-full bg-ark-primary py-4 text-sm font-semibold uppercase tracking-widest text-white hover:bg-ark-primary-hover active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
             >
               Générer mon plan d'entraînement
             </button>

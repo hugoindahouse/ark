@@ -22,38 +22,42 @@ export default function ProfileSection({ experienceRange, disciplineRanking, err
   const ranking = disciplineRanking.length ? disciplineRanking : DISCIPLINES
 
   return (
-    <section aria-labelledby="profile-heading" className="space-y-4">
-      <h2 id="profile-heading" className="text-lg font-semibold text-gray-800">Profil</h2>
+    <section aria-labelledby="profile-heading" className="bg-ark-card rounded-2xl border border-ark-border p-4 space-y-4">
+      <h2 id="profile-heading" className="text-xs font-semibold uppercase tracking-widest text-ark-muted">Profil</h2>
 
-      <div>
-        <p className="text-sm font-medium text-gray-700 mb-2">Ancienneté en escalade</p>
+      <div className="space-y-2">
+        <p className="text-sm font-semibold text-ark-text">Ancienneté en escalade</p>
         <div className="flex flex-wrap gap-2">
           {EXPERIENCE_OPTIONS.map((opt) => (
-            <label key={opt} className="flex items-center gap-1.5 cursor-pointer">
+            <label key={opt} className="cursor-pointer">
               <input
                 type="radio"
                 name="experienceRange"
                 value={opt}
                 checked={experienceRange === opt}
                 onChange={() => onChange('experienceRange', opt)}
-                className="text-blue-600"
+                className="sr-only"
               />
-              <span className="text-sm">{opt}</span>
+              <span className={`inline-block rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${experienceRange === opt ? 'border-ark-primary bg-ark-primary text-white' : 'border-ark-border text-ark-muted hover:border-ark-primary/50'}`}>
+                {opt}
+              </span>
             </label>
           ))}
         </div>
-        {errors.experienceRange && <p className="mt-1 text-xs text-red-600 obligatoire">{errors.experienceRange}</p>}
+        {errors.experienceRange && <p className="mt-1 text-xs text-ark-error obligatoire">{errors.experienceRange}</p>}
       </div>
 
-      <div>
-        <p className="text-sm font-medium text-gray-700 mb-2">Disciplines préférées (classez par ordre de préférence)</p>
-        <ol className="space-y-1">
+      <div className="border-t border-ark-border" />
+
+      <div className="space-y-2">
+        <p className="text-sm font-semibold text-ark-text">Disciplines <span className="text-xs font-normal text-ark-muted">(par ordre de préférence)</span></p>
+        <ol className="space-y-2">
           {ranking.map((d, i) => (
-            <li key={d} className="flex items-center gap-2 rounded border border-gray-200 bg-gray-50 px-3 py-1.5">
-              <span className="w-5 text-xs text-gray-500">{i + 1}.</span>
-              <span className="flex-1 text-sm capitalize">{d}</span>
-              <button type="button" onClick={() => moveDiscipline(i, -1)} disabled={i === 0} className="text-gray-400 hover:text-gray-600 disabled:opacity-30">↑</button>
-              <button type="button" onClick={() => moveDiscipline(i, 1)} disabled={i === ranking.length - 1} className="text-gray-400 hover:text-gray-600 disabled:opacity-30">↓</button>
+            <li key={d} className="flex items-center gap-3 rounded-xl border border-ark-border bg-ark-surface px-3 py-2.5">
+              <span className="w-5 text-xs font-semibold text-ark-muted">{i + 1}</span>
+              <span className="flex-1 text-sm font-medium text-ark-text capitalize">{d}</span>
+              <button type="button" onClick={() => moveDiscipline(i, -1)} disabled={i === 0} className="w-7 h-7 flex items-center justify-center rounded-lg text-ark-muted hover:text-ark-primary hover:bg-ark-border disabled:opacity-30 transition-colors">↑</button>
+              <button type="button" onClick={() => moveDiscipline(i, 1)} disabled={i === ranking.length - 1} className="w-7 h-7 flex items-center justify-center rounded-lg text-ark-muted hover:text-ark-primary hover:bg-ark-border disabled:opacity-30 transition-colors">↓</button>
             </li>
           ))}
         </ol>

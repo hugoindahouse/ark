@@ -10,10 +10,10 @@ const OBJECTIVES: MainObjective[] = [
 
 const AXES: TrainingAxis[] = ['résistance', 'continuité', 'doigts', 'force', 'gainage', 'mental']
 const DURATIONS: { value: PlanDurationPreference; label: string }[] = [
-  { value: '4w', label: '4 semaines' },
-  { value: '8w', label: '8 semaines' },
-  { value: '12w', label: '12 semaines' },
-  { value: 'ai-decides', label: "Laisser l'IA décider" },
+  { value: '4w', label: '4 sem.' },
+  { value: '8w', label: '8 sem.' },
+  { value: '12w', label: '12 sem.' },
+  { value: 'ai-decides', label: "IA décide" },
 ]
 
 interface Props {
@@ -33,42 +33,53 @@ export default function ObjectivesSection({ mainObjective, trainingAxes, planDur
   }
 
   return (
-    <section aria-labelledby="objectives-heading" className="space-y-4">
-      <h2 id="objectives-heading" className="text-lg font-semibold text-gray-800">Objectifs</h2>
+    <section aria-labelledby="objectives-heading" className="bg-ark-card rounded-2xl border border-ark-border p-4 space-y-4">
+      <h2 id="objectives-heading" className="text-xs font-semibold uppercase tracking-widest text-ark-muted">Objectifs</h2>
 
-      <div>
-        <p className="text-sm font-medium text-gray-700 mb-2">Objectif principal</p>
-        <div className="space-y-1">
+      <div className="space-y-2">
+        <p className="text-sm font-semibold text-ark-text">Objectif principal</p>
+        <div className="space-y-2">
           {OBJECTIVES.map((obj) => (
-            <label key={obj} className="flex items-center gap-2 cursor-pointer">
-              <input type="radio" name="mainObjective" value={obj} checked={mainObjective === obj} onChange={() => onChange('mainObjective', obj)} className="text-blue-600" />
-              <span className="text-sm capitalize">{obj}</span>
+            <label key={obj} className="flex items-center gap-3 cursor-pointer rounded-xl border border-ark-border px-3 py-2.5 hover:border-ark-primary/50 transition-colors">
+              <input type="radio" name="mainObjective" value={obj} checked={mainObjective === obj} onChange={() => onChange('mainObjective', obj)} className="sr-only" />
+              <span className={`w-4 h-4 rounded-full border-2 flex-shrink-0 transition-colors ${mainObjective === obj ? 'border-ark-primary bg-ark-primary' : 'border-ark-border'}`} />
+              <span className={`text-sm capitalize ${mainObjective === obj ? 'font-medium text-ark-text' : 'text-ark-muted'}`}>{obj}</span>
             </label>
           ))}
         </div>
-        {errors.mainObjective && <p className="mt-1 text-xs text-red-600 obligatoire">{errors.mainObjective}</p>}
+        {errors.mainObjective && <p className="mt-1 text-xs text-ark-error obligatoire">{errors.mainObjective}</p>}
       </div>
 
-      <div>
-        <p className="text-sm font-medium text-gray-700 mb-2">Axes de travail prioritaires <span className="text-gray-400 text-xs">(au moins 1)</span></p>
+      <div className="border-t border-ark-border" />
+
+      <div className="space-y-2">
+        <p className="text-sm font-semibold text-ark-text">
+          Axes de travail <span className="text-xs font-normal text-ark-muted">(au moins 1)</span>
+        </p>
         <div className="flex flex-wrap gap-2">
           {AXES.map((axis) => (
-            <label key={axis} className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm cursor-pointer transition-colors ${trainingAxes.includes(axis) ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-300'}`}>
+            <label key={axis} className="cursor-pointer">
               <input type="checkbox" className="sr-only" checked={trainingAxes.includes(axis)} onChange={() => toggleAxis(axis)} />
-              {axis}
+              <span className={`inline-block rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${trainingAxes.includes(axis) ? 'border-ark-primary bg-ark-primary text-white' : 'border-ark-border text-ark-muted hover:border-ark-primary/50'}`}>
+                {axis}
+              </span>
             </label>
           ))}
         </div>
-        {errors.trainingAxes && <p className="mt-1 text-xs text-red-600 obligatoire">{errors.trainingAxes}</p>}
+        {errors.trainingAxes && <p className="mt-1 text-xs text-ark-error obligatoire">{errors.trainingAxes}</p>}
       </div>
 
-      <div>
-        <p className="text-sm font-medium text-gray-700 mb-2">Durée souhaitée du plan</p>
+      <div className="border-t border-ark-border" />
+
+      <div className="space-y-2">
+        <p className="text-sm font-semibold text-ark-text">Durée du plan</p>
         <div className="flex flex-wrap gap-2">
           {DURATIONS.map(({ value, label }) => (
-            <label key={value} className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm cursor-pointer transition-colors ${planDurationPreference === value ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-300'}`}>
+            <label key={value} className="cursor-pointer">
               <input type="radio" name="planDuration" className="sr-only" value={value} checked={planDurationPreference === value} onChange={() => onChange('planDurationPreference', value)} />
-              {label}
+              <span className={`inline-block rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${planDurationPreference === value ? 'border-ark-primary bg-ark-primary text-white' : 'border-ark-border text-ark-muted hover:border-ark-primary/50'}`}>
+                {label}
+              </span>
             </label>
           ))}
         </div>

@@ -16,13 +16,15 @@ export default function EquipmentSection({ equipmentHome, onChange }: Props) {
   }
 
   return (
-    <section aria-labelledby="equipment-heading" className="space-y-4">
-      <h2 id="equipment-heading" className="text-lg font-semibold text-gray-800">Équipements disponibles à la maison</h2>
+    <section aria-labelledby="equipment-heading" className="bg-ark-card rounded-2xl border border-ark-border p-4 space-y-4">
+      <h2 id="equipment-heading" className="text-xs font-semibold uppercase tracking-widest text-ark-muted">Équipements maison</h2>
       <div className="flex flex-wrap gap-2">
         {EQUIPMENT_OPTIONS.map((item) => (
-          <label key={item} className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm cursor-pointer transition-colors ${equipmentHome.includes(item) ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-300'}`}>
+          <label key={item} className="cursor-pointer">
             <input type="checkbox" className="sr-only" checked={equipmentHome.includes(item)} onChange={() => toggle(item)} />
-            <span className="capitalize">{item}</span>
+            <span className={`inline-block rounded-full border px-3 py-1.5 text-sm font-medium transition-colors capitalize ${equipmentHome.includes(item) ? 'border-ark-primary bg-ark-primary text-white' : 'border-ark-border text-ark-muted hover:border-ark-primary/50'}`}>
+              {item}
+            </span>
           </label>
         ))}
       </div>
