@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { QuestionnaireFormData, BlocSystem, ExperienceRange, Discipline, MainObjective, TrainingAxis, PlanDurationPreference, KnownInjury, HomeEquipment } from '../types'
+import type { QuestionnaireFormData, BlocSystem, ExperienceRange, Discipline, MainObjective, TrainingAxis, PlanDurationPreference, HomeEquipment } from '../types'
 
 const INITIAL: QuestionnaireFormData = {
   frequencyGym: 0,
@@ -10,29 +10,40 @@ const INITIAL: QuestionnaireFormData = {
   blocOnsight: '',
   blocProject: '',
   experienceRange: '' as ExperienceRange,
-  disciplineRanking: ['voie', 'bloc', 'SAE', 'extérieur'],
+  disciplineRanking: ['voie', 'bloc'],
   mainObjective: '' as MainObjective,
   trainingAxes: [],
   planDurationPreference: '8w',
-  injuries: [],
-  injuriesOther: '',
   equipmentHome: [],
-  healthConsent: false,
 }
 
 type Errors = Partial<Record<keyof QuestionnaireFormData, string>>
 
-function validate(data: QuestionnaireFormData): Errors {
+/** Validate only the fields belonging to the given wizard step (1-indexed). */
+function validateStep(data: QuestionnaireFormData, step: number): Errors {
   const e: Errors = {}
-  if (!data.routeOnsight) e.routeOnsight = 'Ce champ est obligatoire'
-  if (!data.routeProject) e.routeProject = 'Ce champ est obligatoire'
-  if (!data.blocOnsight) e.blocOnsight = 'Ce champ est obligatoire'
-  if (!data.blocProject) e.blocProject = 'Ce champ est obligatoire'
-  if (!data.experienceRange) e.experienceRange = 'Ce champ est obligatoire'
-  if (!data.mainObjective) e.mainObjective = 'Ce champ est obligatoire'
-  if (data.trainingAxes.length === 0) e.trainingAxes = 'Sélectionnez au moins un axe de travail'
-  if (!data.healthConsent) e.healthConsent = 'Ce champ est obligatoire'
+  if (step === 2) {
+    if (!data.routeOnsight) e.routeOnsight = 'Ce champ est obligatoire'
+    if (!data.routeProject) e.routeProject = 'Ce champ est obligatoire'
+    if (!data.blocOnsight) e.blocOnsight = 'Ce champ est obligatoire'
+    if (!data.blocProject) e.blocProject = 'Ce champ est obligatoire'
+  }
+  if (step === 3) {
+    if (!data.experienceRange) e.experienceRange = 'Ce champ est obligatoire'
+  }
+  if (step === 4) {
+    if (!data.mainObjective) e.mainObjective = 'Ce champ est obligatoire'
+    if (data.trainingAxes.length === 0) e.trainingAxes = 'Sélectionnez au moins un axe de travail'
+  }
   return e
+}
+
+function validate(data: QuestionnaireFormData): Errors {
+  return {
+    ...validateStep(data, 2),
+    ...validateStep(data, 3),
+    ...validateStep(data, 4),
+  }
 }
 
 export function useQuestionnaire(initialData?: Partial<QuestionnaireFormData>) {
@@ -52,6 +63,14 @@ export function useQuestionnaire(initialData?: Partial<QuestionnaireFormData>) {
     set(field as keyof QuestionnaireFormData, value)
   }
 
+  /** Validate a single wizard step. Returns true if no errors for that step. */
+  function attemptStep(step: number): boolean {
+    const e = validateStep(data, step)
+    setErrors(e)
+    return Object.keys(e).length === 0
+  }
+
+  /** Full validation for final submission. */
   function attempt(): QuestionnaireFormData | null {
     setSubmitted(true)
     const e = validate(data)
@@ -60,7 +79,7 @@ export function useQuestionnaire(initialData?: Partial<QuestionnaireFormData>) {
     return data
   }
 
-  return { data, errors, set, setField, attempt }
+  return { data, errors, set, setField, attempt, attemptStep }
 }
 
-export type { BlocSystem, ExperienceRange, Discipline, MainObjective, TrainingAxis, PlanDurationPreference, KnownInjury, HomeEquipment }
+export type { BlocSystem, ExperienceRange, Discipline, MainObjective, TrainingAxis, PlanDurationPreference, HomeEquipment }

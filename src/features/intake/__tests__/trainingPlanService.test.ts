@@ -14,14 +14,11 @@ const validQuestionnaire: QuestionnaireFormData = {
   blocOnsight: 'V4',
   blocProject: 'V6',
   experienceRange: '3-5 ans',
-  disciplineRanking: ['bloc', 'voie', 'extérieur', 'SAE'],
+  disciplineRanking: ['voie', 'bloc'],
   mainObjective: 'progresser en cotation',
   trainingAxes: ['doigts', 'force'],
   planDurationPreference: '8w',
-  injuries: ['poulie'],
-  injuriesOther: '',
   equipmentHome: ['hangboard'],
-  healthConsent: true,
 }
 
 const TOKEN = 'test-jwt'
@@ -54,19 +51,16 @@ describe('recommendDuration', () => {
 })
 
 describe('generatePlan', () => {
-  it('sends health_consent: true in payload', async () => {
+  it('sends questionnaire fields in payload', async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
       json: async () => ({ plan_id: 'abc', duration_weeks: 8, weeks: [] }),
     })
     await generatePlan(validQuestionnaire, 8, TOKEN)
     const body = JSON.parse((mockFetch.mock.calls[0][1] as RequestInit).body as string)
-    expect(body.questionnaire.health_consent).toBe(true)
-  })
-
-  it('throws missing_consent if healthConsent is false', async () => {
-    const q = { ...validQuestionnaire, healthConsent: false }
-    await expect(generatePlan(q, 8, TOKEN)).rejects.toThrow('missing_consent')
+    expect(body.questionnaire.frequency_gym).toBe(2)
+    expect(body.questionnaire.route_onsight).toBe('6b')
+    expect(body.questionnaire.equipment_home).toEqual(['hangboard'])
   })
 
   it('returns plan result on success', async () => {

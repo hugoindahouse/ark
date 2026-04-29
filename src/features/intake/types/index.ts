@@ -5,15 +5,14 @@ export type SessionContext = 'gym' | 'home'
 export type PlanStatus = 'active' | 'archived'
 
 export type TrainingAxis = 'résistance' | 'continuité' | 'doigts' | 'force' | 'gainage' | 'mental'
-export type Discipline = 'voie' | 'bloc' | 'SAE' | 'extérieur'
+export type Discipline = 'voie' | 'bloc'
 export type MainObjective =
   | 'progresser en cotation'
   | 'préparer une sortie extérieure'
   | 'gagner en endurance'
   | 'reprendre après blessure'
   | "découvrir l'entraînement structuré"
-export type KnownInjury = 'poulie' | 'coude' | 'épaule' | 'genou'
-export type HomeEquipment = 'pan' | 'système' | 'hangboard' | 'anneaux' | 'aucun'
+export type HomeEquipment = 'hangboard' | 'élastiques' | 'poids' | 'anneaux' | 'pan' | 'système' | 'aucun'
 
 export interface QuestionnaireFormData {
   frequencyGym: number
@@ -28,10 +27,7 @@ export interface QuestionnaireFormData {
   mainObjective: MainObjective
   trainingAxes: TrainingAxis[]
   planDurationPreference: PlanDurationPreference
-  injuries: KnownInjury[]
-  injuriesOther: string
   equipmentHome: HomeEquipment[]
-  healthConsent: boolean
 }
 
 export interface DurationRecommendation {

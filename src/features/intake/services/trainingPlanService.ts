@@ -28,7 +28,7 @@ function authHeaders(token: string): Record<string, string> {
 }
 
 export async function recommendDuration(
-  questionnaire: Omit<QuestionnaireFormData, 'planDurationPreference' | 'healthConsent'>,
+  questionnaire: Omit<QuestionnaireFormData, 'planDurationPreference'>,
   token: string,
 ): Promise<DurationRecommendation> {
   const res = await fetchWithTimeout(`${SUPABASE_URL}/functions/v1/recommend-duration`, {
@@ -50,7 +50,6 @@ export async function generatePlan(
   token: string,
   aiDurationRationale?: string,
 ): Promise<GeneratePlanResult> {
-  if (!questionnaire.healthConsent) throw new Error('missing_consent')
   const res = await fetchWithTimeout(`${SUPABASE_URL}/functions/v1/generate-plan`, {
     method: 'POST',
     headers: authHeaders(token),
@@ -67,10 +66,7 @@ export async function generatePlan(
         discipline_ranking: questionnaire.disciplineRanking,
         main_objective: questionnaire.mainObjective,
         training_axes: questionnaire.trainingAxes,
-        injuries: questionnaire.injuries,
-        injuries_other: questionnaire.injuriesOther || null,
         equipment_home: questionnaire.equipmentHome,
-        health_consent: true,
       },
       duration_weeks: durationWeeks,
       ai_duration_rationale: aiDurationRationale ?? null,
@@ -135,9 +131,6 @@ export async function getLastQuestionnaireResponse(token: string): Promise<Quest
     mainObjective: r.main_objective as QuestionnaireFormData['mainObjective'],
     trainingAxes: r.training_axes as QuestionnaireFormData['trainingAxes'],
     planDurationPreference: r.plan_duration_preference as QuestionnaireFormData['planDurationPreference'],
-    injuries: r.injuries as QuestionnaireFormData['injuries'],
-    injuriesOther: (r.injuries_other as string) ?? '',
     equipmentHome: r.equipment_home as QuestionnaireFormData['equipmentHome'],
-    healthConsent: r.health_consent as boolean,
   }
 }

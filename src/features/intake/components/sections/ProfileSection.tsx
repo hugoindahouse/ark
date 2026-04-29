@@ -1,7 +1,7 @@
 import type { ExperienceRange, Discipline } from '../../types'
 
 const EXPERIENCE_OPTIONS: ExperienceRange[] = ['< 1 an', '1-3 ans', '3-5 ans', '5+ ans']
-const DISCIPLINES: Discipline[] = ['voie', 'bloc', 'SAE', 'extérieur']
+const DISCIPLINES: Discipline[] = ['voie', 'bloc']
 
 interface Props {
   experienceRange: ExperienceRange

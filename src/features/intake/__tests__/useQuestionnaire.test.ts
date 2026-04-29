@@ -14,7 +14,6 @@ const validData: Partial<QuestionnaireFormData> = {
   experienceRange: '3-5 ans',
   mainObjective: 'progresser en cotation',
   trainingAxes: ['doigts'],
-  healthConsent: true,
 }
 
 describe('useQuestionnaire pre-fill (US3)', () => {
@@ -32,5 +31,27 @@ describe('useQuestionnaire pre-fill (US3)', () => {
     act(() => { res = result.current.attempt() })
     expect(res).toBeNull()
     expect(Object.keys(result.current.errors).length).toBeGreaterThan(0)
+  })
+
+  it('attemptStep returns true for step 1 regardless of data (no required fields)', () => {
+    const { result } = renderHook(() => useQuestionnaire())
+    let ok = false
+    act(() => { ok = result.current.attemptStep(1) })
+    expect(ok).toBe(true)
+  })
+
+  it('attemptStep returns false for step 2 when grade fields are missing', () => {
+    const { result } = renderHook(() => useQuestionnaire())
+    let ok = true
+    act(() => { ok = result.current.attemptStep(2) })
+    expect(ok).toBe(false)
+    expect(result.current.errors.routeOnsight).toBeDefined()
+  })
+
+  it('attemptStep returns true for step 2 when all grade fields are filled', () => {
+    const { result } = renderHook(() => useQuestionnaire(validData))
+    let ok = false
+    act(() => { ok = result.current.attemptStep(2) })
+    expect(ok).toBe(true)
   })
 })
