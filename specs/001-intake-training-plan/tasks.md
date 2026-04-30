@@ -71,8 +71,8 @@
 - [X] T018 [P] [US1] Test: `GenerationLoader` s'affiche pendant la génération et disparaît à la résolution dans `src/features/intake/__tests__/GenerationLoader.test.tsx`
 - [X] T019 [P] [US1] Test: message d'erreur avec bouton "Réessayer" s'affiche quand `generatePlan` rejette dans `src/features/intake/__tests__/IntakeQuestionnaire.test.tsx`
 - [X] T020 [P] [US1] Test: `trainingPlanService.generatePlan` envoie les champs du questionnaire dans le payload (sans champs santé) dans `src/features/intake/__tests__/trainingPlanService.test.ts`
-- [X] T021 [P] [US1] Test: contrat `recommend-duration` — retourne `{ recommended_duration_weeks, rationale }` pour un questionnaire valide dans `supabase/functions/recommend-duration/index.test.ts` (tests Deno — `deno test --allow-env`)
-- [X] T022 [P] [US1] Test: contrat `generate-plan` — retourne un plan avec `weeks.length === duration_weeks` et le bon nombre de séances salle/maison par semaine dans `supabase/functions/generate-plan/index.test.ts` (tests Deno — `deno test --allow-env`)
+- [ ] T021 [P] [US1] Test: contrat `recommend-duration` — retourne `{ recommended_duration_weeks, rationale }` pour un questionnaire valide dans `supabase/functions/recommend-duration/index.test.ts` (tests Deno — `deno test --allow-env`) ← débloqué Supabase cloud configuré
+- [ ] T022 [P] [US1] Test: contrat `generate-plan` — retourne un plan avec `weeks.length === duration_weeks` et le bon nombre de séances salle/maison par semaine dans `supabase/functions/generate-plan/index.test.ts` (tests Deno — `deno test --allow-env`) ← débloqué Supabase cloud configuré
 
 ### Implémentation US1 (GREEN → REFACTOR)
 
@@ -132,7 +132,7 @@
 
 - [X] T045 [P] [US3] Implémenter `SessionCard` dans `src/features/intake/components/PlanView/SessionCard.tsx` (badge contexte gym/home, type d'exercice, durée, objectif — Tailwind responsive)
 - [X] T046 [P] [US3] Implémenter `WeekCard` dans `src/features/intake/components/PlanView/WeekCard.tsx` (numéro semaine, thème, liste des `SessionCard`)
-- [X] T047 [US3] Implémenter `PlanView` dans `src/features/intake/components/PlanView/PlanView.tsx` (liste des `WeekCard`, layout responsive mobile-first, scroll vertical, bouton "Modifier mes réponses") — dépend T045, T046
+- [ ] T047 [US3] Implémenter `PlanView` dans `src/features/intake/components/PlanView/PlanView.tsx` (liste des `WeekCard`, layout responsive mobile-first, scroll vertical, bouton "Modifier mes réponses") — dépend T045, T046 ← débloqué Supabase cloud configuré
 
 **Checkpoint**: US1 + US2 + US3 — le plan est consultable semaine par semaine sur mobile
 
@@ -164,9 +164,10 @@
 
 **Purpose**: Qualité, accessibilité et validation end-to-end
 
-- [X] T054 [P] Audit WCAG AA sur tous les composants intake : labels des inputs, contrastes des couleurs ark-*, focus visible, ordre de tabulation (`src/features/intake/components/`)
+- [ ] T054 [P] Audit WCAG AA sur tous les composants intake : labels des inputs, contrastes des couleurs ark-*, focus visible, ordre de tabulation (`src/features/intake/components/`) ← débloqué Supabase cloud configuré
 - [X] T055 [P] Ajouter un `ErrorBoundary` autour de `IntakeQuestionnaire` et `PlanView` pour capturer les erreurs de rendu inattendues (créer `src/features/intake/components/IntakeErrorBoundary.tsx`)
 - [X] T057 [P] Bug UX mobile — bouton CTA (Continuer/Générer) rendu en bas du flux de contenu, invisible sur certains viewports mobiles : déplacer vers une barre fixe `position: fixed; bottom: 0` avec safe-area-inset-bottom, et ajouter `padding-bottom` au contenu pour éviter le chevauchement (`src/features/intake/components/IntakeQuestionnaire.tsx`)
+- [X] T058 [BUG] `questionnaire_responses` non persistées quand `generate-plan` échoue — INSERT se trouvait après `anthropic.messages.create()` dans le bloc try, donc une erreur AI (ex. 401 clé absente) empêchait la sauvegarde. Corrigé : INSERT déplacé avant l'appel Anthropic dans `supabase/functions/generate-plan/index.ts`, erreur DB retourne 500 immédiatement (2026-04-30)
 - [ ] T056 Validation end-to-end du `quickstart.md` : lancer le projet localement avec Supabase local (`supabase start`), remplir le wizard complet avec des données réelles, vérifier le plan généré en base
 
 ---
@@ -213,17 +214,21 @@ T032 (trainingPlanService) → dépend T030 + T031 déployés localement
 |-------|----------|-------|
 | Phase 1 (Setup) | 4 / 4 | ✅ |
 | Phase 2 (Fondations) | 7 / 7 | ✅ |
-| Phase 3 (US1) | 12 / 12 | ✅ |
+| Phase 3 (US1) | 10 / 12 | ⚠️ T021, T022 en cours |
 | Phase 4 (US2) | 5 / 5 | ✅ |
-| Phase 5 (US3) | 7 / 7 | ✅ |
+| Phase 5 (US3) | 6 / 7 | ⚠️ T047 en cours |
 | Phase 6 (US4) | 4 / 4 | ✅ |
-| Phase Finale | 3 / 4 | ⚠️ T056 end-to-end manuel |
+| Phase Finale | 3 / 5 | ⚠️ T054 en cours, T056 à faire |
 
 **38 / 38 tests Vitest passent** (2026-04-29)
 
 ### Restant à faire
 
-1. **T056** — Validation end-to-end manuelle (`supabase start` + remplir le wizard avec données réelles)
+1. **T021** — Tests Deno `recommend-duration` contre Supabase cloud (débloqué 2026-04-30)
+2. **T022** — Tests Deno `generate-plan` contre Supabase cloud (débloqué 2026-04-30)
+3. **T047** — Vérification `PlanView` avec données réelles depuis Supabase cloud (débloqué 2026-04-30)
+4. **T054** — Audit WCAG AA complet sur les composants intake (débloqué 2026-04-30)
+5. **T056** — Validation end-to-end manuelle (`supabase start` + remplir le wizard avec données réelles)
 
 ---
 
