@@ -101,7 +101,7 @@ export default function IntakeQuestionnaire({ initialData, token = '' }: Props) 
         </div>
       </div>
 
-      <div className="mx-auto max-w-mobile px-4 py-6 space-y-4">
+      <div className="mx-auto max-w-mobile px-4 pt-6 pb-28 space-y-4">
         {/* Erreur génération */}
         {generationState === 'error' && (
           <div role="alert" className="rounded-2xl border border-ark-error/30 bg-ark-error/10 p-4">
@@ -176,8 +176,17 @@ export default function IntakeQuestionnaire({ initialData, token = '' }: Props) 
                 onChange={(value) => set('equipmentHome', value)}
               />
             )}
+          </>
+        )}
+      </div>
 
-            {/* Bouton action */}
+      {/* Barre d'action fixe en bas — toujours visible quelle que soit la hauteur du contenu */}
+      {generationState !== 'generating' && (
+        <div
+          className="fixed inset-x-0 bottom-0 border-t border-ark-border bg-ark-surface px-4 pt-3"
+          style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 16px)' }}
+        >
+          <div className="mx-auto max-w-mobile">
             {isLastStep ? (
               <button
                 type="button"
@@ -196,9 +205,9 @@ export default function IntakeQuestionnaire({ initialData, token = '' }: Props) 
                 Continuer →
               </button>
             )}
-          </>
-        )}
-      </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

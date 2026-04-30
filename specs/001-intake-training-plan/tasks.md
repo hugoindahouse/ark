@@ -166,6 +166,7 @@
 
 - [X] T054 [P] Audit WCAG AA sur tous les composants intake : labels des inputs, contrastes des couleurs ark-*, focus visible, ordre de tabulation (`src/features/intake/components/`)
 - [X] T055 [P] Ajouter un `ErrorBoundary` autour de `IntakeQuestionnaire` et `PlanView` pour capturer les erreurs de rendu inattendues (créer `src/features/intake/components/IntakeErrorBoundary.tsx`)
+- [X] T057 [P] Bug UX mobile — bouton CTA (Continuer/Générer) rendu en bas du flux de contenu, invisible sur certains viewports mobiles : déplacer vers une barre fixe `position: fixed; bottom: 0` avec safe-area-inset-bottom, et ajouter `padding-bottom` au contenu pour éviter le chevauchement (`src/features/intake/components/IntakeQuestionnaire.tsx`)
 - [ ] T056 Validation end-to-end du `quickstart.md` : lancer le projet localement avec Supabase local (`supabase start`), remplir le wizard complet avec des données réelles, vérifier le plan généré en base
 
 ---
@@ -216,7 +217,7 @@ T032 (trainingPlanService) → dépend T030 + T031 déployés localement
 | Phase 4 (US2) | 5 / 5 | ✅ |
 | Phase 5 (US3) | 7 / 7 | ✅ |
 | Phase 6 (US4) | 4 / 4 | ✅ |
-| Phase Finale | 2 / 3 | ⚠️ T056 end-to-end manuel |
+| Phase Finale | 3 / 4 | ⚠️ T056 end-to-end manuel |
 
 **38 / 38 tests Vitest passent** (2026-04-29)
 

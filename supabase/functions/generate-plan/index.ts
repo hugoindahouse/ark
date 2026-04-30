@@ -64,6 +64,40 @@ serve(async (req) => {
 
   const q = body.questionnaire
 
+  // Archive existing active plans for this user
+  await supabase
+    .from('training_plans')
+    .update({ status: 'archived' })
+    .eq('user_id', user.id)
+    .eq('status', 'active')
+
+  // Persist questionnaire response before calling the AI so it's saved even if generation fails
+  const { data: qrData, error: qrError } = await supabase
+    .from('questionnaire_responses')
+    .insert({
+      user_id: user.id,
+      frequency_gym: q.frequency_gym,
+      frequency_home: q.frequency_home,
+      route_onsight: q.route_onsight,
+      route_project: q.route_project,
+      bloc_system: q.bloc_system,
+      bloc_onsight: q.bloc_onsight,
+      bloc_project: q.bloc_project,
+      experience_range: q.experience_range,
+      discipline_ranking: q.discipline_ranking,
+      main_objective: q.main_objective,
+      training_axes: q.training_axes,
+      plan_duration_preference: q.plan_duration_preference ?? `${body.duration_weeks}w`,
+      equipment_home: q.equipment_home,
+    })
+    .select('id')
+    .single()
+
+  if (qrError) {
+    console.error(qrError)
+    return Response.json({ error: 'db_error' }, { status: 500, headers: corsHeaders })
+  }
+
   const systemPrompt = `Tu es un coach expert en entraînement pour l'escalade.
 Tu génères des plans d'entraînement structurés, progressifs et adaptés au profil du grimpeur.
 Tu dois toujours respecter la disponibilité déclarée (nombre de séances salle + maison par semaine).
@@ -109,37 +143,6 @@ Format de réponse JSON attendu :
 
     const text = (message.content[0] as { type: string; text: string }).text.trim()
     const aiPlan = JSON.parse(text) as { weeks: Week[] }
-
-    // Archive existing active plans for this user
-    await supabase
-      .from('training_plans')
-      .update({ status: 'archived' })
-      .eq('user_id', user.id)
-      .eq('status', 'active')
-
-    // Insert questionnaire response
-    const { data: qrData, error: qrError } = await supabase
-      .from('questionnaire_responses')
-      .insert({
-        user_id: user.id,
-        frequency_gym: q.frequency_gym,
-        frequency_home: q.frequency_home,
-        route_onsight: q.route_onsight,
-        route_project: q.route_project,
-        bloc_system: q.bloc_system,
-        bloc_onsight: q.bloc_onsight,
-        bloc_project: q.bloc_project,
-        experience_range: q.experience_range,
-        discipline_ranking: q.discipline_ranking,
-        main_objective: q.main_objective,
-        training_axes: q.training_axes,
-        plan_duration_preference: q.plan_duration_preference ?? `${body.duration_weeks}w`,
-        equipment_home: q.equipment_home,
-      })
-      .select('id')
-      .single()
-
-    if (qrError) throw qrError
 
     // Insert training plan
     const { data: planData, error: planError } = await supabase
